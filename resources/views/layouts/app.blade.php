@@ -115,6 +115,7 @@
                 <a href="/">Главная</a>
                 <a href="/about">О нас</a>
                 <a href="/contacts">Контакты</a>
+                <a href="{{ route('auth.create') }}">Регистрация</a>
             </div>
         </nav>
     </header>
