@@ -30,7 +30,6 @@
     @can('create', [\App\Models\Comment::class, $article])
         <p><a href="{{ route('articles.comments.create', $article) }}">Добавить комментарий</a></p>
     @endcan
-
     @forelse ($comments as $comment)
         <article class="glass-card" style="margin-bottom: 1rem">
             <h3>{{ $comment->user->name }}</h3>

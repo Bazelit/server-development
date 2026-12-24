@@ -26,5 +26,12 @@ class AuthServiceProvider extends ServiceProvider
             'manage-articles',
             fn (User $user): Response => Response::deny('Управлять новостями может только модератор.'),
         );
+
+        Gate::define(
+            'moderate-comments',
+            fn (User $user): Response => $user->isModerator()
+                ? Response::allow()
+                : Response::deny('Модерировать комментарии может только модератор.'),
+        );
     }
 }

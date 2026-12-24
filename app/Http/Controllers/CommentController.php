@@ -16,7 +16,11 @@ class CommentController extends Controller
     public function index(Article $article): View
     {
         $this->authorize('viewAny', [Comment::class, $article]);
-        $comments = $article->comments()->with('user')->latest()->paginate(10);
+        $comments = $article->comments()
+            ->where('is_approved', true)
+            ->with('user')
+            ->latest()
+            ->paginate(10);
 
         return view('comments.index', compact('article', 'comments'));
     }
@@ -38,17 +42,52 @@ class CommentController extends Controller
         $article->comments()->create([
             'user_id' => $request->user()->id,
             'body' => $data['body'],
+            'is_approved' => false,
         ]);
 
         return redirect()->route('articles.show', $article)
-            ->with('status', 'Комментарий добавлен.');
+            ->with('status', 'Комментарий отправлен и ожидает модерации.');
     }
 
     public function show(Article $article, Comment $comment): View
     {
         $this->authorize('view', $comment);
+        abort_unless($comment->is_approved, 404);
 
         return view('comments.show', compact('article', 'comment'));
+    }
+
+    public function moderationIndex(): View
+    {
+        $this->authorize('moderate-comments');
+
+        $comments = Comment::query()
+            ->where('is_approved', false)
+            ->with(['article', 'user'])
+            ->latest()
+            ->paginate(20);
+
+        return view('comments.moderation', compact('comments'));
+    }
+
+    public function approve(Comment $comment): RedirectResponse
+    {
+        $this->authorize('moderate-comments');
+
+        $comment->is_approved = true;
+        $comment->save();
+
+        return redirect()->route('moderation.comments.index')
+            ->with('status', 'Комментарий опубликован.');
+    }
+
+    public function reject(Comment $comment): RedirectResponse
+    {
+        $this->authorize('moderate-comments');
+        $comment->delete();
+
+        return redirect()->route('moderation.comments.index')
+            ->with('status', 'Комментарий отклонён и удалён.');
     }
 
     public function edit(Article $article, Comment $comment): View

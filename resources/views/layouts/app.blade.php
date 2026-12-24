@@ -120,6 +120,9 @@
                 <a href="/about">О нас</a>
                 <a href="/contacts">Контакты</a>
                 @auth
+                    @can('moderate-comments')
+                        <a href="{{ route('moderation.comments.index') }}">Модерация комментариев</a>
+                    @endcan
                     <span>{{ auth()->user()->name }} — {{ auth()->user()->role?->name }}</span>
                     <form method="POST" action="{{ route('logout') }}" style="display: inline">
                         @csrf

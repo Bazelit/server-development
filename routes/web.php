@@ -27,6 +27,12 @@ Route::resource('news.comments', CommentController::class)
     ->names('articles.comments')
     ->middleware('auth:sanctum');
 
+Route::middleware('auth:sanctum')->prefix('moderation/comments')->name('moderation.comments.')->group(function () {
+    Route::get('/', [CommentController::class, 'moderationIndex'])->name('index');
+    Route::post('/{comment}/approve', [CommentController::class, 'approve'])->name('approve');
+    Route::delete('/{comment}', [CommentController::class, 'reject'])->name('reject');
+});
+
 Route::get('/about', function () {
     return view('about');
 });

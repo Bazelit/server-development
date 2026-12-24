@@ -21,7 +21,9 @@ class ArticleController extends Controller
         $this->authorize('viewAny', Article::class);
 
         $articles = Article::query()
-            ->withCount('comments')
+            ->withCount([
+                'comments' => fn ($query) => $query->where('is_approved', true),
+            ])
             ->latest('published_at')
             ->paginate(10)
             ->withQueryString();
@@ -61,7 +63,11 @@ class ArticleController extends Controller
     public function show(Article $article): View
     {
         $this->authorize('view', $article);
-        $comments = $article->comments()->with('user')->latest()->paginate(10);
+        $comments = $article->comments()
+            ->where('is_approved', true)
+            ->with('user')
+            ->latest()
+            ->paginate(10);
 
         return view('articles.show', compact('article', 'comments'));
     }
