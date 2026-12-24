@@ -116,6 +116,15 @@
                 <a href="{{ route('articles.index') }}">Новости</a>
                 <a href="/about">О нас</a>
                 <a href="/contacts">Контакты</a>
+                @auth
+                    <form method="POST" action="{{ route('logout') }}" style="display: inline">
+                        @csrf
+                        <button type="submit">Выйти</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}">Войти</a>
+                    <a href="{{ route('register') }}">Регистрация</a>
+                @endauth
             </div>
         </nav>
     </header>
