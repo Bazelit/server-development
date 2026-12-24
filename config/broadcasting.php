@@ -41,10 +41,9 @@ return [
                 'scheme' => env('REVERB_SCHEME', 'https'),
                 'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
             ],
-            'client_options' => array_filter([
-                'verify' => env('PUSHER_CA_BUNDLE', true),
-                'proxy' => env('PUSHER_PROXY'),
-            ], static fn ($value) => $value !== null),
+            'client_options' => [
+                // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+            ],
         ],
 
         'pusher' => [

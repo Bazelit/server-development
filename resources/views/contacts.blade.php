@@ -9,15 +9,14 @@
         padding: 0;
     }
     .contact-list li {
-        background: var(--card-bg);
-        border: 1px solid var(--card-border);
+        background: var(--surface);
+        border: 1px solid var(--line);
         margin-bottom: 1rem;
-        padding: 1.5rem;
-        border-radius: 12px;
-        backdrop-filter: blur(5px);
+        padding: 1.25rem;
+        border-radius: 8px;
     }
     .contact-list strong {
-        color: var(--secondary);
+        color: var(--primary);
     }
 </style>
 

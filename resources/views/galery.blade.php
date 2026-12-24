@@ -23,7 +23,7 @@
         transition: color 0.3s ease;
     }
     .back-link:hover {
-        color: var(--secondary);
+        color: var(--primary-hover);
     }
 </style>
 

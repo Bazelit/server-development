@@ -1,71 +1,49 @@
 @extends('layouts.app')
 
-@section('title', 'Главная страница')
+@section('title', 'Главная')
 
 @section('content')
-<style>
-    .news-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 2rem;
-        margin-top: 2rem;
-    }
+<section class="home-intro">
+    <h1>Новости сайта</h1>
+    <p>Читайте статьи, оставляйте комментарии и следите за обновлениями.</p>
 
-    .news-item {
-        display: flex;
-        flex-direction: column;
-        overflow: hidden;
-    }
-
-    .news-item img {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-        border-radius: 12px;
-        margin-bottom: 1rem;
-        transition: transform 0.3s ease;
-    }
-
-    .news-item a {
-        display: block;
-        overflow: hidden;
-        border-radius: 12px;
-        margin-bottom: 1rem;
-    }
-
-    .news-item a:hover img {
-        transform: scale(1.05);
-    }
-
-    .news-item h2 {
-        font-size: 1.5rem;
-        margin-top: 0;
-        margin-bottom: 0.5rem;
-        color: var(--primary);
-    }
-
-    .news-item p {
-        flex: 1;
-        margin-bottom: 1rem;
-    }
-</style>
-
-<h1>Добро пожаловать!</h1>
-<p>Это главная страница нашего нового приложения. Здесь представлены последние новости:</p>
+    <div class="action-row">
+        @guest
+            <a class="button" href="{{ route('login', ['email' => 'moderator@example.com']) }}">Войти как модератор</a>
+            <a class="button button-secondary" href="{{ route('register') }}">Регистрация читателя</a>
+        @else
+            <a class="button" href="{{ route('articles.index') }}">Все новости</a>
+            @can('create', \App\Models\Article::class)
+                <a class="button button-secondary" href="{{ route('articles.create') }}">Добавить статью</a>
+            @endcan
+            @can('moderate-comments')
+                <a class="button button-secondary" href="{{ route('moderation.comments.index') }}">Модерация комментариев</a>
+            @endcan
+        @endguest
+    </div>
+</section>
 
 @if(isset($news) && count($news) > 0)
-    <div class="news-grid">
-        @foreach($news as $item)
-            <div class="glass-card news-item">
-                <a href="/galery?image={{ urlencode($item['full_image']) }}">
-                    <img src="{{ asset($item['preview_image']) }}" alt="{{ $item['title'] }}">
-                </a>
-                <h2>{{ $item['title'] }}</h2>
-                <p>{{ $item['content'] }}</p>
+    <section aria-labelledby="gallery-heading">
+        <div class="section-heading">
+            <div>
+                <h2 id="gallery-heading">Материалы сайта</h2>
+                <p>Фотографии и публикации.</p>
             </div>
-        @endforeach
-    </div>
-@else
-    <p>Новостей пока нет.</p>
+            <a class="text-link" href="{{ url('/galery') }}">Открыть галерею</a>
+        </div>
+
+        <div class="news-grid">
+            @foreach($news as $item)
+                <article class="glass-card news-card">
+                    <a href="/galery?image={{ urlencode($item['full_image']) }}">
+                        <img class="news-image" src="{{ asset($item['preview_image']) }}" alt="{{ $item['title'] }}">
+                    </a>
+                    <h2>{{ $item['title'] }}</h2>
+                    <p>{{ $item['content'] }}</p>
+                </article>
+            @endforeach
+        </div>
+    </section>
 @endif
 @endsection
