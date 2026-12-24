@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\NewArticleEvent;
 use App\Http\Requests\ArticleRequest;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
@@ -43,6 +44,7 @@ class ArticleController extends Controller
         $data['published_at'] ??= now();
 
         $article = Article::query()->create($data);
+        NewArticleEvent::dispatch($article);
         VeryLongJob::dispatch($article);
 
         return redirect()->route('articles.show', $article)

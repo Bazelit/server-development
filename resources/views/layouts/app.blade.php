@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Laravel App')</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
             --primary: #6c5ce7;
@@ -135,6 +136,8 @@
             </div>
         </nav>
     </header>
+
+    <div id="app"></div>
 
     <main>
         @yield('content')

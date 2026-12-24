@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RolesSeeder;
+use Illuminate\Broadcasting\BroadcastEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -40,11 +41,14 @@ class ArticleMailTest extends TestCase
             'content' => 'Содержимое новой статьи, о которой уведомим модератора.',
         ])->assertRedirect();
 
-        $article = Article::query()->where('title', 'Статья для уведомления')->firstOrFail();
-        $this->assertDatabaseCount('jobs', 1);
-        $payload = json_decode(DB::table('jobs')->value('payload'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertDatabaseCount('jobs', 2);
+        $jobClasses = DB::table('jobs')
+            ->pluck('payload')
+            ->map(fn (string $payload): string => json_decode($payload, true, flags: JSON_THROW_ON_ERROR)['data']['commandName'])
+            ->all();
 
-        $this->assertSame(VeryLongJob::class, $payload['data']['commandName']);
+        $this->assertContains(VeryLongJob::class, $jobClasses);
+        $this->assertContains(BroadcastEvent::class, $jobClasses);
         Mail::assertNothingSent();
     }
 
