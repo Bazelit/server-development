@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CommentController extends Controller
 {
@@ -44,6 +45,7 @@ class CommentController extends Controller
             'body' => $data['body'],
             'is_approved' => false,
         ]);
+        Cache::flush();
 
         return redirect()->route('articles.show', $article)
             ->with('status', 'Комментарий отправлен и ожидает модерации.');
@@ -76,6 +78,7 @@ class CommentController extends Controller
 
         $comment->is_approved = true;
         $comment->save();
+        Cache::flush();
 
         return redirect()->route('moderation.comments.index')
             ->with('status', 'Комментарий опубликован.');
@@ -85,6 +88,7 @@ class CommentController extends Controller
     {
         $this->authorize('moderate-comments');
         $comment->delete();
+        Cache::flush();
 
         return redirect()->route('moderation.comments.index')
             ->with('status', 'Комментарий отклонён и удалён.');
@@ -105,6 +109,7 @@ class CommentController extends Controller
         ]);
 
         $comment->update($data);
+        Cache::flush();
 
         return redirect()->route('articles.comments.show', [$article, $comment])
             ->with('status', 'Комментарий обновлён.');
@@ -114,6 +119,7 @@ class CommentController extends Controller
     {
         $this->authorize('delete', $comment);
         $comment->delete();
+        Cache::flush();
 
         return redirect()->route('articles.show', $article)
             ->with('status', 'Комментарий удалён.');
