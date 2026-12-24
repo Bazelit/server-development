@@ -19,7 +19,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::resource('news', ArticleController::class)
     ->parameters(['news' => 'article'])
     ->names('articles')
+    ->except('show')
     ->middleware('auth:sanctum');
+
+Route::get('/news/{article}', [ArticleController::class, 'show'])
+    ->middleware(['auth:sanctum', 'article.view'])
+    ->name('articles.show');
 
 Route::resource('news.comments', CommentController::class)
     ->parameters(['news' => 'article'])
