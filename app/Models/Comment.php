@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['article_id', 'user_id', 'body'])]
+#[Fillable(['article_id', 'user_id', 'author', 'body'])]
 class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */

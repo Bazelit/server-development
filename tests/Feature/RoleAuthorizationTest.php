@@ -80,20 +80,21 @@ class RoleAuthorizationTest extends TestCase
     public function test_reader_cannot_edit_or_delete_comments(): void
     {
         $reader = $this->userWithRole('reader');
+        $author = $this->userWithRole('reader');
         $article = Article::factory()->create();
         $comment = Comment::factory()->create([
             'article_id' => $article->id,
-            'user_id' => $reader->id,
+            'user_id' => $author->id,
         ]);
         Sanctum::actingAs($reader);
 
         $this->get(route('articles.comments.edit', [$article, $comment]))
             ->assertForbidden()
-            ->assertSee('Изменять комментарии может только модератор.');
+            ->assertSee('Изменять комментарий может только его автор или модератор.');
 
         $this->delete(route('articles.comments.destroy', [$article, $comment]))
             ->assertForbidden()
-            ->assertSee('Удалять комментарии может только модератор.');
+            ->assertSee('Удалять комментарий может только его автор или модератор.');
 
         $this->assertDatabaseHas('comments', ['id' => $comment->id]);
     }

@@ -7,17 +7,17 @@
 
 @forelse ($comments as $comment)
     <article class="glass-card" style="margin-bottom: 1rem">
-        <h2>{{ $comment->user->name }}</h2>
+        <h2>{{ $comment->author }}</h2>
         <p>{{ $comment->body }}</p>
         <a href="{{ route('articles.comments.show', [$article, $comment]) }}">Открыть</a>
         @can('update', $comment)
             <a href="{{ route('articles.comments.edit', [$article, $comment]) }}">Изменить</a>
         @endcan
         @can('delete', $comment)
-            <form method="POST" action="{{ route('articles.comments.destroy', [$article, $comment]) }}" style="display: inline">
+            <form method="POST" action="{{ route('articles.comments.destroy', [$article, $comment]) }}">
                 @csrf
                 @method('DELETE')
-                <button type="submit">Удалить</button>
+                <button type="submit">Удалить комментарий</button>
             </form>
         @endcan
     </article>

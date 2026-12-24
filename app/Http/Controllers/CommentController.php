@@ -37,6 +37,7 @@ class CommentController extends Controller
 
         $article->comments()->create([
             'user_id' => $request->user()->id,
+            'author' => $request->user()->name,
             'body' => $data['body'],
         ]);
 

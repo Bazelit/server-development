@@ -33,7 +33,7 @@
 
     @forelse ($comments as $comment)
         <article class="glass-card" style="margin-bottom: 1rem">
-            <h3>{{ $comment->user->name }}</h3>
+            <h3>{{ $comment->author }}</h3>
             <p>{{ $comment->body }}</p>
             <a href="{{ route('articles.comments.show', [$article, $comment]) }}">Открыть</a>
             @can('update', $comment)
@@ -43,7 +43,7 @@
                 <form method="POST" action="{{ route('articles.comments.destroy', [$article, $comment]) }}">
                     @csrf
                     @method('DELETE')
-                    <button type="submit">Удалить</button>
+                    <button type="submit">Удалить комментарий</button>
                 </form>
             @endcan
         </article>

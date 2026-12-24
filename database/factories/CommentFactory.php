@@ -19,6 +19,7 @@ class CommentFactory extends Factory
         return [
             'article_id' => Article::factory(),
             'user_id' => User::factory(),
+            'author' => fake()->name(),
             'body' => fake()->paragraph(),
         ];
     }
