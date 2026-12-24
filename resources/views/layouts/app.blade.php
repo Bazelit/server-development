@@ -113,9 +113,9 @@
             <a href="/" class="logo">MyPremiumApp</a>
             <div class="menu">
                 <a href="/">Главная</a>
+                <a href="{{ route('articles.index') }}">Новости</a>
                 <a href="/about">О нас</a>
                 <a href="/contacts">Контакты</a>
-                <a href="{{ route('auth.create') }}">Регистрация</a>
             </div>
         </nav>
     </header>
