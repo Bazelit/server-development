@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Article;
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -16,7 +18,9 @@ class ArticleNewsTest extends TestCase
     {
         parent::setUp();
 
-        Sanctum::actingAs(User::factory()->create());
+        $this->seed(RolesSeeder::class);
+        $reader = Role::query()->where('slug', 'reader')->firstOrFail();
+        Sanctum::actingAs(User::factory()->create(['role_id' => $reader->id]));
     }
 
     public function test_news_page_displays_published_articles_from_the_database(): void
@@ -47,6 +51,9 @@ class ArticleNewsTest extends TestCase
 
     public function test_article_crud_and_validation(): void
     {
+        $moderator = Role::query()->where('slug', 'moderator')->firstOrFail();
+        Sanctum::actingAs(User::factory()->create(['role_id' => $moderator->id]));
+
         $this->get(route('articles.create'))
             ->assertOk()
             ->assertSee('_token', false);

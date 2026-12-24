@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ArticleController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\MainController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::resource('news', ArticleController::class)
     ->parameters(['news' => 'article'])
     ->names('articles')
+    ->middleware('auth:sanctum');
+
+Route::resource('news.comments', CommentController::class)
+    ->parameters(['news' => 'article'])
+    ->scoped(['article' => 'id', 'comment' => 'id'])
+    ->names('articles.comments')
     ->middleware('auth:sanctum');
 
 Route::get('/about', function () {

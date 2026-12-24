@@ -5,13 +5,19 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ArticleRequest;
 use App\Models\Article;
 use Illuminate\Contracts\View\View;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 
 class ArticleController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(): View
     {
+        $this->authorize('viewAny', Article::class);
+
         $articles = Article::query()
+            ->withCount('comments')
             ->latest('published_at')
             ->paginate(10)
             ->withQueryString();
@@ -21,11 +27,15 @@ class ArticleController extends Controller
 
     public function create(): View
     {
+        $this->authorize('create', Article::class);
+
         return view('articles.create');
     }
 
     public function store(ArticleRequest $request): RedirectResponse
     {
+        $this->authorize('create', Article::class);
+
         $data = $request->validated();
         $data['published_at'] ??= now();
 
@@ -37,16 +47,23 @@ class ArticleController extends Controller
 
     public function show(Article $article): View
     {
-        return view('articles.show', compact('article'));
+        $this->authorize('view', $article);
+        $comments = $article->comments()->with('user')->latest()->paginate(10);
+
+        return view('articles.show', compact('article', 'comments'));
     }
 
     public function edit(Article $article): View
     {
+        $this->authorize('update', $article);
+
         return view('articles.edit', compact('article'));
     }
 
     public function update(ArticleRequest $request, Article $article): RedirectResponse
     {
+        $this->authorize('update', $article);
+
         $article->update($request->validated());
 
         return redirect()->route('articles.show', $article)
@@ -55,6 +72,8 @@ class ArticleController extends Controller
 
     public function destroy(Article $article): RedirectResponse
     {
+        $this->authorize('delete', $article);
+
         $article->delete();
 
         return redirect()->route('articles.index')

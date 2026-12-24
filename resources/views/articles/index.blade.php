@@ -9,7 +9,9 @@
     <p role="status">{{ session('status') }}</p>
 @endif
 
-<p><a href="{{ route('articles.create') }}">Добавить новость</a></p>
+@can('create', \App\Models\Article::class)
+    <p><a href="{{ route('articles.create') }}">Добавить новость</a></p>
+@endcan
 
 @forelse ($articles as $article)
     <article class="glass-card" style="margin-bottom: 1rem">
@@ -18,14 +20,16 @@
         @if ($article->published_at)
             <small>Опубликовано: {{ $article->published_at->format('d.m.Y H:i') }}</small>
         @endif
-        <p>
-            <a href="{{ route('articles.edit', $article) }}">Редактировать</a>
-        </p>
-        <form method="POST" action="{{ route('articles.destroy', $article) }}">
-            @csrf
-            @method('DELETE')
-            <button type="submit">Удалить</button>
-        </form>
+        @can('update', $article)
+            <p><a href="{{ route('articles.edit', $article) }}">Редактировать</a></p>
+        @endcan
+        @can('delete', $article)
+            <form method="POST" action="{{ route('articles.destroy', $article) }}">
+                @csrf
+                @method('DELETE')
+                <button type="submit">Удалить</button>
+            </form>
+        @endcan
     </article>
 @empty
     <p>Новостей пока нет.</p>

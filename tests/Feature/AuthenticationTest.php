@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +13,13 @@ use Tests\TestCase;
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seed(RolesSeeder::class);
+    }
 
     public function test_registration_validates_data_hashes_password_and_redirects_to_login(): void
     {
@@ -38,6 +47,7 @@ class AuthenticationTest extends TestCase
 
         $user = User::query()->where('email', 'ivan@example.com')->firstOrFail();
         $this->assertTrue(Hash::check('secure-password', $user->password));
+        $this->assertSame('reader', $user->role->slug);
     }
 
     public function test_login_creates_session_and_sanctum_token(): void
@@ -45,6 +55,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create([
             'email' => 'ivan@example.com',
             'password' => 'secure-password',
+            'role_id' => Role::query()->where('slug', 'reader')->value('id'),
         ]);
 
         $this->get(route('login'))
@@ -94,7 +105,9 @@ class AuthenticationTest extends TestCase
 
     public function test_a_bearer_token_can_access_protected_news(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create([
+            'role_id' => Role::query()->where('slug', 'reader')->value('id'),
+        ]);
         $token = $user->createToken('test-client')->plainTextToken;
 
         $this->withToken($token)
@@ -107,6 +120,7 @@ class AuthenticationTest extends TestCase
         $user = User::factory()->create([
             'email' => 'ivan@example.com',
             'password' => 'secure-password',
+            'role_id' => Role::query()->where('slug', 'reader')->value('id'),
         ]);
 
         $this->post(route('login.store'), [

@@ -114,9 +114,13 @@
             <div class="menu">
                 <a href="/">Главная</a>
                 <a href="{{ route('articles.index') }}">Новости</a>
+                @can('create', \App\Models\Article::class)
+                    <a href="{{ route('articles.create') }}">Создать новость</a>
+                @endcan
                 <a href="/about">О нас</a>
                 <a href="/contacts">Контакты</a>
                 @auth
+                    <span>{{ auth()->user()->name }} — {{ auth()->user()->role?->name }}</span>
                     <form method="POST" action="{{ route('logout') }}" style="display: inline">
                         @csrf
                         <button type="submit">Выйти</button>
