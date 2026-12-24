@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\MainController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome');
+Route::get('/', [MainController::class, 'index']);
 
-Route::view('/about', 'about');
+Route::get('/about', function () {
+    return view('about');
+});
 
 Route::get('/contacts', function () {
     $contacts = [
@@ -15,3 +18,5 @@ Route::get('/contacts', function () {
 
     return view('contacts', compact('contacts'));
 });
+
+Route::get('/galery', [MainController::class, 'galery'])->name('galery');

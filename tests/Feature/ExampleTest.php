@@ -14,17 +14,16 @@ class ExampleTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('О нас')
-            ->assertSee('Контакты')
-            ->assertSee('Гумашян Давид Артакович, Группа 251-3210');
+            ->assertSee('Новая эра веб-разработки')
+            ->assertSee('/galery?image=images%2Ffull1.jpg', false);
 
-        $this->get('/about')
+        $this->get('/galery?image=images/full1.jpg')
             ->assertOk()
-            ->assertSee('О нас');
+            ->assertSee('images/full1.jpg', false);
 
-        $this->get('/contacts')
+        $this->get('/galery?image=https://evil.example/image.jpg')
             ->assertOk()
-            ->assertSee('Наши контакты')
-            ->assertSee('info@example.com');
+            ->assertSee('Изображение не найдено.')
+            ->assertDontSee('evil.example');
     }
 }
