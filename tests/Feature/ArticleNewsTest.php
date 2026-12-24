@@ -24,6 +24,64 @@ class ArticleNewsTest extends TestCase
             ->assertSee('Текст новости');
     }
 
+    public function test_news_page_is_paginated(): void
+    {
+        Article::factory()->count(21)->create();
+
+        $this->get(route('articles.index'))
+            ->assertOk()
+            ->assertSee('page=2', false);
+
+        $this->get(route('articles.index', ['page' => 2]))
+            ->assertOk();
+    }
+
+    public function test_article_crud_and_validation(): void
+    {
+        $this->get(route('articles.create'))
+            ->assertOk()
+            ->assertSee('_token', false);
+
+        $this->from(route('articles.create'))
+            ->post(route('articles.store'), ['title' => '', 'content' => 'short'])
+            ->assertRedirect(route('articles.create'))
+            ->assertSessionHasErrors(['title', 'content']);
+
+        $this->post(route('articles.store'), [
+            'title' => 'Новая статья',
+            'content' => 'Содержимое новой статьи длиннее десяти символов.',
+        ])->assertRedirect();
+
+        $article = Article::query()->where('title', 'Новая статья')->firstOrFail();
+
+        $this->get(route('articles.show', $article))
+            ->assertOk()
+            ->assertSee('Содержимое новой статьи');
+
+        $this->get(route('articles.edit', $article))->assertOk();
+
+        $this->put(route('articles.update', $article), [
+            'title' => 'Отредактированная статья',
+            'content' => 'Обновлённое содержимое статьи длиннее десяти символов.',
+            'published_at' => now()->format('Y-m-d H:i:s'),
+        ])->assertRedirect(route('articles.show', $article));
+
+        $this->assertDatabaseHas('articles', [
+            'id' => $article->id,
+            'title' => 'Отредактированная статья',
+        ]);
+
+        $this->put(route('articles.update', $article), [
+            'title' => '',
+            'content' => 'short',
+        ])->assertSessionHasErrors(['title', 'content']);
+
+        $this->delete(route('articles.destroy', $article))
+            ->assertRedirect(route('articles.index'));
+
+        $this->assertDatabaseMissing('articles', ['id' => $article->id]);
+    }
+
     public function test_database_seeder_creates_fake_articles(): void
     {
         $this->seed();
