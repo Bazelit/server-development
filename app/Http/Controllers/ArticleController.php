@@ -6,9 +6,13 @@ use App\Events\NewArticleEvent;
 use App\Http\Requests\ArticleRequest;
 use App\Jobs\VeryLongJob;
 use App\Models\Article;
+use App\Models\User;
+use App\Notifications\NewArticleNotification;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 
 class ArticleController extends Controller
 {
@@ -46,14 +50,33 @@ class ArticleController extends Controller
         $article = Article::query()->create($data);
         NewArticleEvent::dispatch($article);
         VeryLongJob::dispatch($article);
+        $readers = User::query()
+            ->whereHas('role', fn ($query) => $query->where('slug', 'reader'))
+            ->whereKeyNot($request->user()->getKey())
+            ->get();
+
+        Notification::send($readers, new NewArticleNotification($article));
 
         return redirect()->route('articles.show', $article)
             ->with('status', 'Новость создана.');
     }
 
-    public function show(Article $article): View
+    public function show(Request $request, Article $article): View
     {
         $this->authorize('view', $article);
+        $notificationId = $request->query('notification');
+
+        if (is_string($notificationId) && $notificationId !== '') {
+            $notification = $request->user()->unreadNotifications()
+                ->where('type', NewArticleNotification::class)
+                ->whereKey($notificationId)
+                ->first();
+
+            if ($notification !== null && (int) ($notification->data['article_id'] ?? 0) === $article->id) {
+                $notification->markAsRead();
+            }
+        }
+
         $comments = $article->comments()
             ->where('is_approved', true)
             ->with('user')

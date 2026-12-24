@@ -65,6 +65,50 @@
             color: var(--secondary);
         }
 
+        .notification-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .notification-dropdown summary {
+            cursor: pointer;
+            list-style: none;
+        }
+
+        .notification-count {
+            display: inline-block;
+            min-width: 1.4rem;
+            padding: 0.1rem 0.35rem;
+            text-align: center;
+            background: var(--primary);
+            border-radius: 999px;
+        }
+
+        .notification-list {
+            position: absolute;
+            top: calc(100% + 0.75rem);
+            right: 0;
+            z-index: 200;
+            width: min(20rem, 80vw);
+            padding: 0.5rem;
+            background: #1e293b;
+            border: 1px solid var(--card-border);
+            border-radius: 0.75rem;
+            box-shadow: 0 12px 32px rgb(15 23 42 / 35%);
+        }
+
+        .notification-list a,
+        .notification-empty {
+            display: block;
+            padding: 0.65rem 0.75rem;
+            margin: 0;
+            border-radius: 0.5rem;
+        }
+
+        .notification-list a:hover {
+            background: rgb(255 255 255 / 8%);
+        }
+
         main {
             flex: 1;
             padding: 2rem;
@@ -121,6 +165,27 @@
                 <a href="/about">О нас</a>
                 <a href="/contacts">Контакты</a>
                 @auth
+                    @php
+                        $unreadNotifications = auth()->user()->unreadArticleNotifications();
+                        $unreadNotificationCount = auth()->user()->unreadArticleNotificationsCount();
+                    @endphp
+                    <details class="notification-dropdown">
+                        <summary>
+                            Уведомления
+                            <span class="notification-count">{{ $unreadNotificationCount }}</span>
+                        </summary>
+                        <div class="notification-list">
+                            @forelse($unreadNotifications as $notification)
+                                @if(isset($notification->data['article_id'], $notification->data['article_title']))
+                                    <a href="{{ route('articles.show', ['article' => $notification->data['article_id'], 'notification' => $notification->id]) }}">
+                                        {{ $notification->data['article_title'] }}
+                                    </a>
+                                @endif
+                            @empty
+                                <span class="notification-empty">Непрочитанных уведомлений нет.</span>
+                            @endforelse
+                        </div>
+                    </details>
                     @can('moderate-comments')
                         <a href="{{ route('moderation.comments.index') }}">Модерация комментариев</a>
                     @endcan

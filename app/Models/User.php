@@ -3,9 +3,11 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\NewArticleNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -51,5 +53,21 @@ class User extends Authenticatable
     public function isReader(): bool
     {
         return $this->role?->slug === 'reader';
+    }
+
+    public function unreadArticleNotifications(int $limit = 10): Collection
+    {
+        return $this->unreadNotifications()
+            ->where('type', NewArticleNotification::class)
+            ->latest()
+            ->limit($limit)
+            ->get();
+    }
+
+    public function unreadArticleNotificationsCount(): int
+    {
+        return $this->unreadNotifications()
+            ->where('type', NewArticleNotification::class)
+            ->count();
     }
 }
