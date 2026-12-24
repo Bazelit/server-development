@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\VeryLongJob;
 use App\Mail\ArticleCreated;
 use App\Models\Article;
 use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\RolesSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -23,8 +25,9 @@ class ArticleMailTest extends TestCase
         $this->seed(RolesSeeder::class);
     }
 
-    public function test_moderator_receives_email_after_a_new_article_is_saved(): void
+    public function test_notification_job_is_queued_after_a_new_article_is_saved(): void
     {
+        config(['queue.default' => 'database']);
         Mail::fake();
 
         $moderator = $this->userWithRole('moderator', [
@@ -38,6 +41,26 @@ class ArticleMailTest extends TestCase
         ])->assertRedirect();
 
         $article = Article::query()->where('title', 'Статья для уведомления')->firstOrFail();
+        $this->assertDatabaseCount('jobs', 1);
+        $payload = json_decode(DB::table('jobs')->value('payload'), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame(VeryLongJob::class, $payload['data']['commandName']);
+        Mail::assertNothingSent();
+    }
+
+    public function test_notification_job_sends_the_article_email_when_processed(): void
+    {
+        Mail::fake();
+
+        $moderator = $this->userWithRole('moderator', [
+            'email' => 'moderator@example.com',
+        ]);
+        $article = Article::factory()->create([
+            'title' => 'Статья для уведомления',
+            'content' => 'Содержимое новой статьи, о которой уведомим модератора.',
+        ]);
+
+        (new VeryLongJob($article))->handle();
 
         Mail::assertSent(ArticleCreated::class, function (ArticleCreated $mail) use ($moderator, $article): bool {
             return $mail->hasTo($moderator->email)
@@ -47,8 +70,31 @@ class ArticleMailTest extends TestCase
         });
     }
 
+    public function test_database_worker_processes_the_job_and_sends_email(): void
+    {
+        config(['queue.default' => 'database']);
+        Mail::fake();
+        $moderator = $this->userWithRole('moderator');
+        $article = Article::factory()->create();
+
+        VeryLongJob::dispatch($article);
+        $this->assertDatabaseCount('jobs', 1);
+        Mail::assertNothingSent();
+
+        $this->artisan('queue:work', [
+            'connection' => 'database',
+            '--once' => true,
+            '--tries' => 1,
+        ])->assertSuccessful();
+
+        $this->assertDatabaseCount('jobs', 0);
+        $this->assertDatabaseCount('failed_jobs', 0);
+        Mail::assertSent(ArticleCreated::class, fn (ArticleCreated $mail) => $mail->hasTo($moderator->email) && $mail->article->is($article));
+    }
+
     public function test_no_email_is_sent_when_article_validation_fails(): void
     {
+        config(['queue.default' => 'database']);
         Mail::fake();
 
         $moderator = $this->userWithRole('moderator');
@@ -62,6 +108,7 @@ class ArticleMailTest extends TestCase
             ->assertRedirect(route('articles.create'))
             ->assertSessionHasErrors(['title', 'content']);
 
+        $this->assertDatabaseCount('jobs', 0);
         Mail::assertNothingSent();
     }
 

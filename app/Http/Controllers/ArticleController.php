@@ -3,14 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ArticleRequest;
-use App\Mail\ArticleCreated;
+use App\Jobs\VeryLongJob;
 use App\Models\Article;
-use App\Models\User;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Mail;
 
 class ArticleController extends Controller
 {
@@ -46,15 +43,7 @@ class ArticleController extends Controller
         $data['published_at'] ??= now();
 
         $article = Article::query()->create($data);
-        $moderators = User::query()
-            ->whereHas('role', fn ($query) => $query->where('slug', 'moderator'))
-            ->get();
-
-        if ($moderators->isEmpty()) {
-            throw (new ModelNotFoundException)->setModel(User::class);
-        }
-
-        Mail::to($moderators)->send(new ArticleCreated($article));
+        VeryLongJob::dispatch($article);
 
         return redirect()->route('articles.show', $article)
             ->with('status', 'Новость создана.');
